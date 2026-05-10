@@ -1,0 +1,31 @@
+# Deps
+node_modules
+.pnpm-store
+
+# Build
+dist
+build
+.vite
+
+# Env
+.env
+.env.local
+.env.*.local
+
+# Tooling caches
+.eslintcache
+coverage
+.playwright
+
+# Editor
+.idea
+.vscode/*
+!.vscode/extensions.json
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Personal Claude overrides
+CLAUDE.local.md
+.claude/settings.local.json
