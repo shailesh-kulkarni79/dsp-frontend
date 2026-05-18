@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
-import { Plus, Search } from 'lucide-react';
+import { Link, useNavigate } from 'react-router-dom';
+import { Plus, Search, UploadCloud } from 'lucide-react';
 import { Button } from '@/components/ui/Button';
 import { Input } from '@/components/ui/Input';
 import { Card } from '@/components/ui/Card';
@@ -12,6 +13,7 @@ import { AddDriverDialog } from './AddDriverDialog';
 import { Can } from '@/components/common/Can';
 
 export function DriversPage() {
+  const navigate = useNavigate();
   const [q, setQ] = useState('');
   const [status, setStatus] = useState<'' | 'ACTIVE' | 'INACTIVE'>('');
   const [page, setPage] = useState(1);
@@ -30,9 +32,16 @@ export function DriversPage() {
           <h1 className="text-2xl font-semibold text-slate-900">Drivers</h1>
           <p className="text-sm text-slate-500">Manage driver details, capabilities and status</p>
         </div>
-        <Can permission="drivers.create">
-          <Button onClick={() => setOpen(true)}><Plus size={16} /> Add driver</Button>
-        </Can>
+        <div className="flex gap-2">
+          <Can permission="drivers.import">
+            <Link to="/drivers/import">
+              <Button variant="outline"><UploadCloud size={16} /> Import (Sling)</Button>
+            </Link>
+          </Can>
+          <Can permission="drivers.create">
+            <Button onClick={() => setOpen(true)}><Plus size={16} /> Add driver</Button>
+          </Can>
+        </div>
       </div>
 
       <Card className="p-4">
@@ -76,7 +85,11 @@ export function DriversPage() {
               </thead>
               <tbody>
                 {data.items.map((d: Driver) => (
-                  <tr key={d.driverId} className="hover:bg-slate-50">
+                  <tr
+                    key={d.driverId}
+                    onClick={() => navigate(`/drivers/${d.driverId}`)}
+                    className="cursor-pointer hover:bg-slate-50"
+                  >
                     <Td>{d.externalDriverRef ?? '—'}</Td>
                     <Td className="font-medium text-slate-900">{d.firstName} {d.lastName}</Td>
                     <Td>{d.phone ?? '—'}</Td>

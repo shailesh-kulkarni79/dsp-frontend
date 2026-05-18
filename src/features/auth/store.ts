@@ -7,6 +7,7 @@ export interface AuthUser {
   fullName: string;
   roles: string[];
   permissions: string[];
+  mustChangePassword?: boolean;
 }
 
 interface AuthState {
@@ -14,6 +15,7 @@ interface AuthState {
   refreshToken: string | null;
   user: AuthUser | null;
   setSession: (s: { accessToken: string; refreshToken: string; user: AuthUser }) => void;
+  setMustChangePassword: (must: boolean) => void;
   clear: () => void;
 }
 
@@ -25,6 +27,8 @@ export const useAuthStore = create<AuthState>()(
       user: null,
       setSession: ({ accessToken, refreshToken, user }) =>
         set({ accessToken, refreshToken, user }),
+      setMustChangePassword: (must) =>
+        set((s) => (s.user ? { user: { ...s.user, mustChangePassword: must } } : {})),
       clear: () => set({ accessToken: null, refreshToken: null, user: null }),
     }),
     {
