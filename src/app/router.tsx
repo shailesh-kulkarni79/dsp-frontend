@@ -19,10 +19,27 @@ import { RosteringPage } from '@/features/rostering/RosteringPage';
 import { AdjustmentsPage } from '@/features/adjustments/AdjustmentsPage';
 import { ExtrasPage } from '@/features/extras/ExtrasPage';
 import { DispatchPage } from '@/features/dispatch/DispatchPage';
+import { SignoutsPage } from '@/features/signouts/SignoutsPage';
+import { EoDPage } from '@/features/eod/EoDPage';
+import { DriverSignoutPage } from '@/features/signouts-driver/DriverSignoutPage';
+import { AuditPage } from '@/features/audit/AuditPage';
+import { ReportsLanding } from '@/features/reports/ReportsLanding';
+import { DispatchReadinessReport } from '@/features/reports/DispatchReadinessReport';
+import { FleetUtilizationReport } from '@/features/reports/FleetUtilizationReport';
+import { AttendanceTrendReport } from '@/features/reports/AttendanceTrendReport';
+import { AdjustmentTrendReport } from '@/features/reports/AdjustmentTrendReport';
+import { MonthlyBillingPage } from '@/features/reports/billing/MonthlyBillingPage';
+import { RateCardsPage } from '@/features/rate-cards/RateCardsPage';
+import { DriverHoursPage } from '@/features/driver-hours/DriverHoursPage';
+import { MonthlyDriverHoursPage } from '@/features/reports/driver-hours/MonthlyDriverHoursPage';
+import { PayPeriodConfigPage } from '@/features/pay-period-config/PayPeriodConfigPage';
+import { ProxySignoutPage } from '@/features/signouts-proxy/ProxySignoutPage';
 import { PlaceholderPage } from '@/components/common/PlaceholderPage';
 
 export const router = createBrowserRouter([
   { path: '/login', element: <LoginPage /> },
+  // Driver mobile sign-out — public route gated by URL token, no AppLayout.
+  { path: '/driver/signout/:token', element: <DriverSignoutPage /> },
   {
     path: '/change-password',
     element: (
@@ -52,11 +69,24 @@ export const router = createBrowserRouter([
       { path: 'dispatch', element: <DispatchPage /> },
       { path: 'extras', element: <ExtrasPage /> },
       { path: 'adjustments', element: <AdjustmentsPage /> },
+      { path: 'signouts', element: <SignoutsPage /> },
+      { path: 'signouts/proxy/:driverId/:operationDate', element: <ProxySignoutPage /> },
+      { path: 'eod', element: <EoDPage /> },
       { path: 'pave', element: <PaveTrackerPage /> },
-      { path: 'reports', element: <PlaceholderPage title="Reports" /> },
+      { path: 'reports', element: <ReportsLanding /> },
+      { path: 'reports/dispatch-readiness', element: <DispatchReadinessReport /> },
+      { path: 'reports/fleet-utilization', element: <FleetUtilizationReport /> },
+      { path: 'reports/attendance-trend', element: <AttendanceTrendReport /> },
+      { path: 'reports/adjustment-trend', element: <AdjustmentTrendReport /> },
+      { path: 'reports/billing', element: <MonthlyBillingPage /> },
+      { path: 'reports/driver-hours', element: <MonthlyDriverHoursPage /> },
+      { path: 'driver-hours', element: <DriverHoursPage /> },
+      { path: 'audit', element: <AuditPage /> },
       { path: 'admin/users', element: <UsersAdminPage /> },
       { path: 'admin/roles', element: <RolesAdminPage /> },
       { path: 'admin/master-data', element: <MasterDataPage /> },
+      { path: 'admin/rate-cards', element: <RateCardsPage /> },
+      { path: 'admin/pay-period', element: <PayPeriodConfigPage /> },
     ],
   },
   { path: '*', element: <Navigate to="/" replace /> },

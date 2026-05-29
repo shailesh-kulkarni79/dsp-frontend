@@ -10,11 +10,14 @@ import {
   UserPlus,
   RefreshCw,
   ShieldCheck,
+  ShieldOff,
+  CheckCircle2,
   BarChart3,
   Settings,
   ChevronDown,
   KeyRound,
   Database,
+  FileText,
   type LucideIcon,
 } from 'lucide-react';
 import { cn } from '@/lib/cn';
@@ -35,14 +38,20 @@ const mainItems: NavItem[] = [
   { to: '/dispatch',    label: 'Dispatch',          icon: Send,            perm: 'dispatch.view' },
   { to: '/extras',      label: 'Extras & Standby',  icon: UserPlus,        perm: 'drivers.view' },
   { to: '/adjustments', label: 'Route Adjustments', icon: RefreshCw,       perm: 'adjustments.view' },
+  { to: '/signouts',    label: 'Sign-Outs',         icon: ShieldOff,       perm: 'signout.read-station' },
+  { to: '/eod',         label: 'End of Day',        icon: CheckCircle2,    perm: 'eod.preview' },
+  { to: '/driver-hours', label: 'Driver Hours',     icon: ClipboardList,   perm: 'driverday.write' },
   { to: '/pave',        label: 'PAVE Tracker',      icon: ShieldCheck,     perm: 'vehicles.view' },
   { to: '/reports',     label: 'Reports',           icon: BarChart3,       perm: 'reports.view' },
+  { to: '/audit',       label: 'Audit log',         icon: FileText,        perm: 'audit.view' },
 ];
 
 const settingsItems: NavItem[] = [
   { to: '/admin/users',       label: 'Users',       icon: Users,    perm: 'users.manage' },
   { to: '/admin/roles',       label: 'Roles',       icon: KeyRound, perm: 'users.manage' },
   { to: '/admin/master-data', label: 'Master Data', icon: Database, perm: 'users.manage' },
+  { to: '/admin/rate-cards',  label: 'Rate Card',   icon: FileText, perm: 'ratecard.manage' },
+  { to: '/admin/pay-period',  label: 'Pay Period',  icon: ClipboardList, perm: 'payperiod.config' },
 ];
 
 interface SidebarProps {
@@ -61,7 +70,7 @@ export function Sidebar({ permissions }: SidebarProps) {
     );
 
   return (
-    <aside className="hidden h-screen w-60 shrink-0 flex-col bg-sidebar md:flex">
+    <aside className="sticky top-0 hidden h-screen max-h-screen w-60 shrink-0 flex-col bg-sidebar md:flex">
       <div className="flex items-center gap-2 px-5 py-4">
         <div className="flex h-9 w-9 items-center justify-center rounded-md bg-accent text-white font-bold">D</div>
         <div className="text-sidebar-fg">

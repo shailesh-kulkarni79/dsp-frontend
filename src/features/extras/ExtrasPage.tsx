@@ -9,6 +9,8 @@ import { Badge } from '@/components/ui/Badge';
 import { Table, Td, Th } from '@/components/ui/Table';
 import { Dialog } from '@/components/ui/Dialog';
 import { Can } from '@/components/common/Can';
+import { StationSelect } from '@/components/common/StationSelect';
+import { useDriversLookup } from '@/lib/lookups/hooks';
 import {
   createExtra,
   deleteExtra,
@@ -145,26 +147,36 @@ export function ExtrasPage() {
 function NewExtraDialog({ open, onClose }: { open: boolean; onClose: () => void }) {
   const qc = useQueryClient();
   const [extraCode, setExtraCode] = useState('STANDBY');
-  const [stationId, setStationId] = useState('1');
+  const [stationId, setStationId] = useState('');
   const [operationDate, setOperationDate] = useState(todayIso());
   const [driverId, setDriverId] = useState('');
+  const [driverFilter, setDriverFilter] = useState('');
   const [notes, setNotes] = useState('');
   const [err, setErr] = useState<string | null>(null);
 
   const typesQ = useQuery({ queryKey: ['extra-types'], queryFn: listExtraTypes, enabled: open });
+  const driversQ = useDriversLookup();
+
+  const filteredDrivers = (driversQ.data ?? []).filter((d) => {
+    if (!driverFilter) return true;
+    return d.label.toLowerCase().includes(driverFilter.toLowerCase());
+  });
 
   const m = useMutation({
-    mutationFn: () =>
-      createExtra({
+    mutationFn: () => {
+      if (!stationId) throw new Error('Pick a station.');
+      return createExtra({
         extraCode,
         stationId: Number(stationId),
         operationDate,
         driverId: driverId ? Number(driverId) : undefined,
         notes: notes || undefined,
-      }),
+      });
+    },
     onSuccess: () => {
       qc.invalidateQueries({ queryKey: ['assignment-extras'] });
       setDriverId('');
+      setDriverFilter('');
       setNotes('');
       onClose();
     },
@@ -190,8 +202,13 @@ function NewExtraDialog({ open, onClose }: { open: boolean; onClose: () => void 
         </div>
         <div className="grid grid-cols-2 gap-3">
           <div>
-            <Label>Station ID</Label>
-            <Input value={stationId} onChange={(e) => setStationId(e.target.value)} />
+            <Label htmlFor="extra-station">Station</Label>
+            <StationSelect
+              id="extra-station"
+              value={stationId}
+              autoSelectFirst
+              onChange={({ stationId }) => setStationId(stationId)}
+            />
           </div>
           <div>
             <Label>Date</Label>
@@ -199,8 +216,38 @@ function NewExtraDialog({ open, onClose }: { open: boolean; onClose: () => void 
           </div>
         </div>
         <div>
-          <Label>Driver ID (optional)</Label>
-          <Input value={driverId} onChange={(e) => setDriverId(e.target.value)} placeholder="leave blank for unfilled slot" />
+          <Label htmlFor="extra-driver">Driver (optional)</Label>
+          <Input
+            placeholder="Filter drivers…"
+            value={driverFilter}
+            onChange={(e) => setDriverFilter(e.target.value)}
+            className="mb-1"
+          />
+          <select
+            id="extra-driver"
+            value={driverId}
+            onChange={(e) => setDriverId(e.target.value)}
+            disabled={driversQ.isLoading || driversQ.isError}
+            className="focus-ring h-10 w-full rounded-md border border-slate-300 bg-white px-3 text-sm disabled:bg-slate-50"
+          >
+            {driversQ.isLoading && <option value="">Loading drivers…</option>}
+            {driversQ.isError && <option value="">Could not load drivers</option>}
+            {!driversQ.isLoading && !driversQ.isError && (
+              <>
+                <option value="">— leave blank for unfilled slot —</option>
+                {filteredDrivers.slice(0, 200).map((d) => (
+                  <option key={d.driverId} value={d.driverId}>
+                    {d.label}
+                  </option>
+                ))}
+                {filteredDrivers.length === 0 && driverFilter && (
+                  <option value="" disabled>
+                    No drivers match "{driverFilter}".
+                  </option>
+                )}
+              </>
+            )}
+          </select>
         </div>
         <div>
           <Label>Notes</Label>
@@ -209,7 +256,7 @@ function NewExtraDialog({ open, onClose }: { open: boolean; onClose: () => void 
         {err && <p className="text-sm text-status-bad">{err}</p>}
         <div className="flex justify-end gap-2 border-t border-slate-100 pt-3">
           <Button variant="outline" onClick={onClose}>Cancel</Button>
-          <Button onClick={() => m.mutate()} disabled={m.isPending}>
+          <Button onClick={() => m.mutate()} disabled={m.isPending || !stationId}>
             <Plus size={16} /> Add
           </Button>
         </div>

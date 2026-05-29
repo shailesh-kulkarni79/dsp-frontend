@@ -15,6 +15,7 @@ import { Button } from '@/components/ui/Button';
 import { Input } from '@/components/ui/Input';
 import { Badge } from '@/components/ui/Badge';
 import { Can } from '@/components/common/Can';
+import { StationSelect } from '@/components/common/StationSelect';
 import {
   approveRoster,
   ensureRoster,
@@ -31,13 +32,15 @@ function todayIso() {
   return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
 }
 
-// Stations are seeded; the user types the code (matches every other page in the app).
-// Station IDs aren't surfaced in the existing list endpoints, so the user enters
-// stationId directly. We default to 1 (the seeded station).
+// Station is chosen from a dropdown populated by `useStationsLookup` (see
+// `StationSelect`). The dropdown auto-selects the first station so a freshly
+// mounted page is immediately usable on a single-station setup.
+// The vehicle filter's stationCode is derived from the selected row — no
+// separate input.
 export function RosteringPage() {
   const qc = useQueryClient();
-  const [stationId, setStationId] = useState('1');
-  const [stationCode, setStationCode] = useState('DKY4');
+  const [stationId, setStationId] = useState('');
+  const [stationCode, setStationCode] = useState('');
   const [operationDate, setOperationDate] = useState(todayIso());
   const [rosterId, setRosterId] = useState<string | null>(null);
   const [autoOpen, setAutoOpen] = useState(false);
@@ -148,21 +151,21 @@ export function RosteringPage() {
       </div>
 
       <Card className="p-4">
-        <div className="grid grid-cols-1 gap-3 md:grid-cols-4">
+        <div className="grid grid-cols-1 gap-3 md:grid-cols-3">
           <div>
-            <label className="mb-1 block text-xs font-medium text-slate-600">Station ID</label>
-            <Input
+            <label className="mb-1 block text-xs font-medium text-slate-600" htmlFor="roster-station">
+              Station
+            </label>
+            <StationSelect
+              id="roster-station"
               value={stationId}
-              onChange={(e) => setStationId(e.target.value)}
-              placeholder="1"
-            />
-          </div>
-          <div>
-            <label className="mb-1 block text-xs font-medium text-slate-600">Station Code (vehicle filter)</label>
-            <Input
-              value={stationCode}
-              onChange={(e) => setStationCode(e.target.value.toUpperCase())}
-              placeholder="DKY4"
+              autoSelectFirst
+              onChange={({ stationId, stationCode }) => {
+                setStationId(stationId);
+                setStationCode(stationCode);
+                // Reset any roster currently in view — the picker now points elsewhere.
+                setRosterId(null);
+              }}
             />
           </div>
           <div>
@@ -170,7 +173,10 @@ export function RosteringPage() {
             <Input type="date" value={operationDate} onChange={(e) => setOperationDate(e.target.value)} />
           </div>
           <div className="flex items-end">
-            <Button onClick={() => ensureM.mutate()} disabled={ensureM.isPending}>
+            <Button
+              onClick={() => ensureM.mutate()}
+              disabled={ensureM.isPending || !stationId || !operationDate}
+            >
               {ensureM.isPending ? 'Loading…' : 'Open Roster'}
             </Button>
           </div>
@@ -203,7 +209,17 @@ export function RosteringPage() {
           <div className="space-y-4">
             {wavesGrouped.length === 0 && (
               <Card className="p-6 text-center text-sm text-slate-500">
-                No route plans for this date. Import a Day-of-Ops file first.
+                <p className="font-medium text-slate-700">
+                  No route plans for {stationCode || 'this station'} on {operationDate}.
+                </p>
+                <p className="mt-1">
+                  The roster was created but it has zero slots — meaning the Day-of-Ops file for
+                  this station and date has not been imported yet. Go to{' '}
+                  <span className="font-medium">Routes → Import Day-of-Ops</span>, upload for{' '}
+                  station <span className="font-mono">{stationCode || '—'}</span> on{' '}
+                  <span className="font-mono">{operationDate}</span>, then click{' '}
+                  <span className="font-medium">Open Roster</span> again.
+                </p>
               </Card>
             )}
             {wavesGrouped.map(([wave, rows]) => (
