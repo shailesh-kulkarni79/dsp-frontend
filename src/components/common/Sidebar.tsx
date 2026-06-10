@@ -32,6 +32,8 @@ import {
   KeyRound,
   Database,
   FileText,
+  Megaphone,
+  Eye,
   type LucideIcon,
 } from 'lucide-react';
 import { cn } from '@/lib/cn';
@@ -77,9 +79,11 @@ const sections: NavSection[] = [
   {
     heading: 'End of Shift',
     items: [
-      { to: '/signouts',     label: 'Sign-Outs',    icon: ShieldOff,    perm: 'signout.read-station' },
-      { to: '/eod',          label: 'End of Day',   icon: CheckCircle2, perm: 'eod.preview' },
-      { to: '/driver-hours', label: 'Driver Hours', icon: Clock,        perm: 'driverday.write' },
+      { to: '/signouts',               label: 'Sign-Outs',           icon: ShieldOff,    perm: 'signout.read-station'   },
+      { to: '/escalations',            label: 'Escalations',         icon: Megaphone,    perm: 'escalation.read'        },
+      { to: '/escalations/oversight',  label: 'Escalation Overview', icon: Eye,          perm: 'escalation.oversight'   },
+      { to: '/eod',                    label: 'End of Day',          icon: CheckCircle2, perm: 'eod.preview'            },
+      { to: '/driver-hours',           label: 'Driver Hours',        icon: Clock,        perm: 'driverday.write'        },
     ],
   },
   {

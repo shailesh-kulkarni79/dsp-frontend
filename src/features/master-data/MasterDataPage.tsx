@@ -85,6 +85,16 @@ function emptyRow(fields: FieldDef[]): Row {
   return r;
 }
 
+/** Build a request body containing ONLY the editable fields for this tab.
+ *  The backend Zod schemas are `.strict()`, so extra keys carried over from
+ *  the API row (e.g. the primary-key `*Id`, or included relations like
+ *  `station`) cause an "unrecognized key" validation failure on save. */
+function toPayload(row: Row, fields: FieldDef[]): Row {
+  const body: Row = {};
+  fields.forEach((f) => { body[f.key] = row[f.key]; });
+  return body;
+}
+
 function MasterTable({ tab }: { tab: TabDef }) {
   const qc = useQueryClient();
   const queryKey = ['master-data', tab.path];
@@ -187,7 +197,7 @@ function MasterTable({ tab }: { tab: TabDef }) {
                     <div className="flex justify-end gap-1">
                       {isEditing ? (
                         <>
-                          <Button size="sm" onClick={() => updateMut.mutate({ id, body: editDraft })} disabled={updateMut.isPending}>
+                          <Button size="sm" onClick={() => updateMut.mutate({ id, body: toPayload(editDraft, tab.fields) })} disabled={updateMut.isPending}>
                             <Save size={14} /> Save
                           </Button>
                           <Button size="sm" variant="outline" onClick={() => setEditingId(null)}>Cancel</Button>
@@ -221,7 +231,7 @@ function MasterTable({ tab }: { tab: TabDef }) {
                 </Td>
               ))}
               <Td className="text-right">
-                <Button size="sm" onClick={() => createMut.mutate(draft)} disabled={createMut.isPending}>
+                <Button size="sm" onClick={() => createMut.mutate(toPayload(draft, tab.fields))} disabled={createMut.isPending}>
                   <Plus size={14} /> Add
                 </Button>
               </Td>

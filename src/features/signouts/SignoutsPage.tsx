@@ -1,14 +1,8 @@
 /**
  * Dispatcher verification queue — Sprint 8.
+ * Sprint B: added "Equipment Claims" tab (AssetClaimsPanel).
  *
  * Route: /signouts  (inside main AppLayout)
- *
- * Layout:
- *   - Top filter bar: Station, Operation date, Status, hasIncident toggle.
- *   - Table of sign-outs with status badge, incident flag, last-updated.
- *   - Row click → side drawer with full detail + Verify / Reject / Triage actions.
- *   - Bulk-verify toolbar above the table (disabled when any selected row has an incident).
- *   - "Issue link" button per row → opens IssueLinkDialog with the magic-link URL.
  */
 import { useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
@@ -33,6 +27,9 @@ import {
   type ListSignoutsQuery,
 } from './api';
 import type { SignoutDto } from '@/features/signouts-driver/api';
+import { AssetClaimsPanel } from './AssetClaimsPanel';
+
+type TabId = 'signouts' | 'equipment';
 
 function todayIso() {
   return new Date().toISOString().slice(0, 10);
@@ -40,6 +37,7 @@ function todayIso() {
 
 export function SignoutsPage() {
   const qc = useQueryClient();
+  const [activeTab, setActiveTab] = useState<TabId>('signouts');
   const [stationId, setStationId] = useState('');
   const [operationDate, setOperationDate] = useState(todayIso());
   const [status, setStatus] = useState<ListSignoutsQuery['status']>('SUBMITTED');
@@ -106,6 +104,31 @@ export function SignoutsPage() {
         </div>
       </div>
 
+      {/* Sprint B — tab toggle */}
+      <div className="flex gap-1 border-b border-slate-200">
+        {(['signouts', 'equipment'] as TabId[]).map((tab) => (
+          <button
+            key={tab}
+            onClick={() => setActiveTab(tab)}
+            className={`px-4 py-2 text-sm font-medium transition-colors
+              ${activeTab === tab
+                ? 'border-b-2 border-sky-600 text-sky-700'
+                : 'text-slate-500 hover:text-slate-800'}`}
+          >
+            {tab === 'signouts' ? 'Sign-Outs' : 'Equipment Claims'}
+          </button>
+        ))}
+      </div>
+
+      {activeTab === 'equipment' && (
+        <AssetClaimsPanel
+          stationId={stationId || undefined}
+          operationDate={operationDate || undefined}
+        />
+      )}
+
+      {activeTab === 'signouts' && (
+      <>
       <Card className="p-4">
         <div className="grid grid-cols-1 gap-3 md:grid-cols-5">
           <div>
@@ -280,7 +303,10 @@ export function SignoutsPage() {
           onChanged={refresh}
         />
       )}
+      </>
+      )}  {/* closes activeTab === 'signouts' */}
 
+      {/* Dialogs render regardless of tab — they overlay the page */}
       {pickingDriver && (
         <PickDriverDialog
           onCancel={() => setPickingDriver(false)}

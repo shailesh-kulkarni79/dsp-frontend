@@ -22,6 +22,13 @@ import { DispatchPage } from '@/features/dispatch/DispatchPage';
 import { SignoutsPage } from '@/features/signouts/SignoutsPage';
 import { EoDPage } from '@/features/eod/EoDPage';
 import { DriverSignoutPage } from '@/features/signouts-driver/DriverSignoutPage';
+import { DriverEnrollPage } from '@/features/driver-portal/EnrollPage';
+import { DriverUnlockPage } from '@/features/driver-portal/UnlockPage';
+import { DriverHomePage } from '@/features/driver-portal/HomePage';
+import { DriverReportPage } from '@/features/driver-portal/ReportPage';
+import { DriverEodPage } from '@/features/driver-portal/EodPage';
+import { EscalationsPage } from '@/features/escalations/EscalationsPage';
+import { EscalationOversightPage } from '@/features/escalations/EscalationOversightPage';
 import { AuditPage } from '@/features/audit/AuditPage';
 import { ReportsLanding } from '@/features/reports/ReportsLanding';
 import { DispatchReadinessReport } from '@/features/reports/DispatchReadinessReport';
@@ -40,6 +47,13 @@ export const router = createBrowserRouter([
   { path: '/login', element: <LoginPage /> },
   // Driver mobile sign-out — public route gated by URL token, no AppLayout.
   { path: '/driver/signout/:token', element: <DriverSignoutPage /> },
+  // Driver PWA (Sprint A + E) — public routes, gated by magic-link token / device PIN.
+  { path: '/driver/enroll/:token', element: <DriverEnrollPage /> },
+  { path: '/driver/unlock', element: <DriverUnlockPage /> },
+  { path: '/driver/home', element: <DriverHomePage /> },
+  { path: '/driver/report', element: <DriverReportPage /> },
+  // Sprint E — in-app EoD (no magic link, uses existing PWA session)
+  { path: '/driver/eod', element: <DriverEodPage /> },
   {
     path: '/change-password',
     element: (
@@ -70,6 +84,9 @@ export const router = createBrowserRouter([
       { path: 'extras', element: <ExtrasPage /> },
       { path: 'adjustments', element: <AdjustmentsPage /> },
       { path: 'signouts', element: <SignoutsPage /> },
+      { path: 'escalations', element: <EscalationsPage /> },
+      // Sprint E — owner escalation oversight (gated by escalation.oversight permission)
+      { path: 'escalations/oversight', element: <EscalationOversightPage /> },
       { path: 'signouts/proxy/:driverId/:operationDate', element: <ProxySignoutPage /> },
       { path: 'eod', element: <EoDPage /> },
       { path: 'pave', element: <PaveTrackerPage /> },

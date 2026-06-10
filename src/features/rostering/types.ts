@@ -31,7 +31,7 @@ export interface RosterAssignment {
   driverId: string | null;
   vehicleId: string | null;
   status: 'UNASSIGNED' | 'ASSIGNED' | 'CONFIRMED';
-  conflictFlags: Array<{ code: string; message: string }> | null;
+  conflictFlags: Array<{ code: string; message: string; severity?: 'error' | 'warning' }> | null;
   driver: DriverLite | null;
   vehicle: VehicleLite | null;
   dailyRoutePlan: DailyRoutePlanLite;

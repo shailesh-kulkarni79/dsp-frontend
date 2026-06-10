@@ -15,3 +15,13 @@ createRoot(document.getElementById('root')!).render(
     </QueryClientProvider>
   </StrictMode>,
 );
+
+// Register the driver PWA service worker, scoped to /driver/ so it never
+// governs the dispatcher web app. Best-effort: failures must not break the app.
+if ('serviceWorker' in navigator) {
+  window.addEventListener('load', () => {
+    navigator.serviceWorker.register('/sw.js', { scope: '/driver/' }).catch(() => {
+      /* no-op: PWA install is an enhancement, not a hard dependency */
+    });
+  });
+}

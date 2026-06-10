@@ -101,7 +101,12 @@ export function RosteringPage() {
     const r = rosterQ.data;
     if (!r) return { total: 0, assigned: 0, conflicts: 0 };
     const assigned = r.assignments.filter((a) => a.driverId && a.vehicleId).length;
-    const conflicts = r.assignments.filter((a) => Array.isArray(a.conflictFlags) && a.conflictFlags.length > 0).length;
+    // Only BLOCKING (error-severity) flags count toward the conflicts stat that
+    // gates the Approve button. Advisory warnings (e.g. vehicle-type mismatch)
+    // are shown on the row but never block approval. Missing severity = error.
+    const conflicts = r.assignments.filter(
+      (a) => Array.isArray(a.conflictFlags) && a.conflictFlags.some((f) => (f.severity ?? 'error') !== 'warning'),
+    ).length;
     return { total: r.assignments.length, assigned, conflicts };
   }, [rosterQ.data]);
 
@@ -370,7 +375,8 @@ function WaveBand({ wave, rows, selectedAssignmentId, onSelect, onClearDriver, o
       {expanded && (
         <div>
           {sorted.map((a) => {
-            const conflicts = (a.conflictFlags ?? []) as Array<{ code: string; message: string }>;
+            const conflicts = (a.conflictFlags ?? []) as Array<{ code: string; message: string; severity?: 'error' | 'warning' }>;
+            const blocking = conflicts.filter((c) => (c.severity ?? 'error') !== 'warning');
             const isSelected = selectedAssignmentId === a.rosterAssignmentId;
             return (
               <div
@@ -445,16 +451,19 @@ function WaveBand({ wave, rows, selectedAssignmentId, onSelect, onClearDriver, o
                   )}
                 </div>
                 <div className="col-span-2 flex flex-wrap items-center justify-end gap-1">
-                  {conflicts.length === 0 && a.driverId && a.vehicleId && (
+                  {blocking.length === 0 && a.driverId && a.vehicleId && (
                     <Badge tone="ok">
                       <UserCheck size={11} className="mr-1" /> ready
                     </Badge>
                   )}
-                  {conflicts.map((c, i) => (
-                    <Badge key={i} tone="bad" title={c.message}>
-                      <ShieldOff size={11} className="mr-1" /> {c.code.replace(/_/g, ' ').toLowerCase()}
-                    </Badge>
-                  ))}
+                  {conflicts.map((c, i) => {
+                    const isWarning = (c.severity ?? 'error') === 'warning';
+                    return (
+                      <Badge key={i} tone={isWarning ? 'warn' : 'bad'} title={c.message}>
+                        <ShieldOff size={11} className="mr-1" /> {c.code.replace(/_/g, ' ').toLowerCase()}
+                      </Badge>
+                    );
+                  })}
                 </div>
               </div>
             );

@@ -1,0 +1,19 @@
+{
+  "name": "DSP Driver",
+  "short_name": "DSP Driver",
+  "description": "Start your day, see your route, raise issues.",
+  "start_url": "/driver/home",
+  "scope": "/driver/",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#0f172a",
+  "theme_color": "#0f172a",
+  "icons": [
+    {
+      "src": "/favicon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}

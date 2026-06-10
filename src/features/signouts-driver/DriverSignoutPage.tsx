@@ -8,7 +8,7 @@
  *   2. Store JWT in the shared auth store so apiClient picks it up.
  *   3. GET-or-create the driver's DRAFT sign-out for today.
  *   4. Render single-column sections: How was your day → Assets → Required Checks
- *      → Incidents (conditional photo capture) → Signature + initials → Submit.
+ *      → Incidents (conditional photo capture) → Initials → Submit.
  *   5. Each section saves on blur / on change to its dedicated endpoint, so
  *      losing battery mid-form doesn't lose data (server-side DRAFT lives).
  *   6. Submit posts /signouts/:id/submit with an Idempotency-Key.
@@ -22,7 +22,6 @@ import { Input } from '@/components/ui/Input';
 import { Badge } from '@/components/ui/Badge';
 import { toast } from '@/lib/toast';
 import { useAuthStore } from '@/features/auth/store';
-import { SignaturePad } from './SignaturePad';
 import {
   exchangeToken,
   getOrCreateDraft,
@@ -225,7 +224,7 @@ function DraftForm({ driverName, operationDate }: { driverName: string; operatio
         <AssetsSection signout={signout} disabled={readonly} onSaved={refetch} />
         <ChecksSection signout={signout} disabled={readonly} onSaved={refetch} />
         <IncidentsSection signout={signout} disabled={readonly} onSaved={refetch} />
-        <SignatureSection signout={signout} disabled={readonly} onSaved={refetch} />
+        <InitialsSection signout={signout} disabled={readonly} onSaved={refetch} />
         {!readonly && <SubmitBar signout={signout} onSubmitted={refetch} />}
         {signout.status === 'SUBMITTED' && (
           <CenteredMessage
@@ -641,28 +640,20 @@ function PhotoUploader({
   );
 }
 
-function SignatureSection({
+function InitialsSection({
   signout, disabled, onSaved,
 }: { signout: SignoutDto; disabled: boolean; onSaved: () => void }) {
-  const [sig, setSig] = useState<string | null>(signout.signatureUrl);
   const [initials, setInitials] = useState(signout.driverInitials ?? '');
 
   const m = useMutation({
-    mutationFn: (body: { signatureUrl?: string; driverInitials?: string }) => patchHeader(signout.signoutId, body),
+    mutationFn: (body: { driverInitials?: string }) => patchHeader(signout.signoutId, body),
     onSuccess: () => onSaved(),
-    onError: (e) => toast.error((e as { detail?: string }).detail ?? 'Could not save signature.'),
+    onError: (e) => toast.error((e as { detail?: string }).detail ?? 'Could not save initials.'),
   });
 
   return (
-    <SectionCard title="Sign &amp; submit">
-      <SignaturePad
-        value={sig}
-        onChange={(dataUrl) => {
-          setSig(dataUrl);
-          if (dataUrl) m.mutate({ signatureUrl: dataUrl });
-        }}
-      />
-      <label className="mt-3 block text-xs font-medium text-slate-600">Initials</label>
+    <SectionCard title="Confirm &amp; submit">
+      <label className="block text-xs font-medium text-slate-600">Your initials</label>
       <Input
         maxLength={4}
         className="mt-1 w-24 text-center text-base uppercase tracking-widest"
@@ -689,10 +680,9 @@ function SubmitBar({ signout, onSubmitted }: { signout: SignoutDto; onSubmitted:
     const c = signout.checks.find((x) => x.checkCode === code);
     return c?.passed === true;
   });
-  const ready = requiredChecksPassing && signout.signatureUrl && signout.driverInitials;
+  const ready = requiredChecksPassing && signout.driverInitials;
   const why =
-    !signout.signatureUrl ? 'Sign above to enable submit.'
-      : !signout.driverInitials ? 'Enter your initials.'
+    !signout.driverInitials ? 'Enter your initials.'
       : !requiredChecksPassing ? 'All four required checks must be Yes.'
       : '';
 

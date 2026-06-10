@@ -18,7 +18,23 @@ function composeMessage(parts: { status: number; code: string; title: string; de
   return `${head}${tail}${status}`;
 }
 
+/** Type guard: an object already normalized by a prior toAppError() call.
+ *  The axios response interceptor converts errors once; components must not
+ *  re-wrap the result, or the original status/code/detail would be lost. */
+function isAppError(err: unknown): err is AppError {
+  return (
+    typeof err === 'object' &&
+    err !== null &&
+    !(err instanceof Error) &&
+    typeof (err as AppError).code === 'string' &&
+    typeof (err as AppError).message === 'string' &&
+    typeof (err as AppError).status === 'number'
+  );
+}
+
 export function toAppError(err: unknown): AppError {
+  // Idempotency: if already converted (e.g. by the axios interceptor), pass through.
+  if (isAppError(err)) return err;
   if (err instanceof AxiosError) {
     const data = err.response?.data as Partial<AppError> | undefined;
     const status = err.response?.status ?? 0;
